@@ -4,35 +4,63 @@ import { LanguageTopic } from '../types/index';
 
 interface CodeCardProps {
   topic: LanguageTopic;
-  /** When set, the card is a link (better a11y). Otherwise uses onClick. */
   to?: string;
   onClick?: () => void;
   isFavorite?: boolean;
   onToggleFavorite?: (topic: LanguageTopic) => void;
 }
 
-const CodeCard: React.FC<CodeCardProps> = ({ topic, to, onClick, isFavorite = false, onToggleFavorite }) => {
-  const getColorClasses = (color: string) => {
-    // Matrix theme - all categories get green styling with different intensities
-    const colors: { [key: string]: string } = {
-      'yellow': 'bg-green-600 text-black font-bold',
-      'blue': 'bg-green-500 text-black font-bold',
-      'green': 'bg-green-400 text-black font-bold',
-      'purple': 'bg-green-700 text-green-100 font-bold',
-      'gray': 'bg-green-800 text-green-200 font-bold',
-      'cyan': 'bg-green-500 text-black font-bold',
-      'emerald': 'bg-green-400 text-black font-bold',
-      'indigo': 'bg-green-600 text-black font-bold',
-      'orange': 'bg-green-500 text-black font-bold',
-      'red': 'bg-green-700 text-green-100 font-bold'
-    };
-    return colors[color] || 'bg-green-600 text-black font-bold';
-  };
+const CATEGORY_STYLES: Record<string, { badge: string; border: string; title: string }> = {
+  'Programming Languages': {
+    badge: 'bg-green-500/20 text-green-300 border border-green-500/40',
+    border: 'hover:border-green-400',
+    title: 'text-green-400 group-hover:text-green-300',
+  },
+  'Frontend Frameworks': {
+    badge: 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40',
+    border: 'hover:border-cyan-400',
+    title: 'text-cyan-400 group-hover:text-cyan-300',
+  },
+  'Web Technologies': {
+    badge: 'bg-purple-500/20 text-purple-300 border border-purple-500/40',
+    border: 'hover:border-purple-400',
+    title: 'text-purple-400 group-hover:text-purple-300',
+  },
+  'Programming Concepts': {
+    badge: 'bg-amber-500/20 text-amber-300 border border-amber-500/40',
+    border: 'hover:border-amber-400',
+    title: 'text-amber-400 group-hover:text-amber-300',
+  },
+  'Backend Frameworks': {
+    badge: 'bg-orange-500/20 text-orange-300 border border-orange-500/40',
+    border: 'hover:border-orange-400',
+    title: 'text-orange-400 group-hover:text-orange-300',
+  },
+  'Database & Data': {
+    badge: 'bg-blue-500/20 text-blue-300 border border-blue-500/40',
+    border: 'hover:border-blue-400',
+    title: 'text-blue-400 group-hover:text-blue-300',
+  },
+  'Tools & Platforms': {
+    badge: 'bg-slate-500/20 text-slate-300 border border-slate-500/40',
+    border: 'hover:border-slate-400',
+    title: 'text-slate-300 group-hover:text-slate-200',
+  },
+  'DevOps & Deployment': {
+    badge: 'bg-rose-500/20 text-rose-300 border border-rose-500/40',
+    border: 'hover:border-rose-400',
+    title: 'text-rose-400 group-hover:text-rose-300',
+  },
+};
 
-  const getIconStyle = (icon: string) => {
-    // All icons are now emoji-based, so use consistent styling with better visibility
-    return 'text-3xl min-w-[3rem] min-h-[3rem] flex items-center justify-center bg-black/30 rounded-lg p-2 border border-green-500/30 group-hover:border-green-400/50 transition-all duration-300';
-  };
+const DEFAULT_STYLE = {
+  badge: 'bg-green-500/20 text-green-300 border border-green-500/40',
+  border: 'hover:border-green-400',
+  title: 'text-green-400 group-hover:text-green-300',
+};
+
+const CodeCard: React.FC<CodeCardProps> = ({ topic, to, onClick, isFavorite = false, onToggleFavorite }) => {
+  const style = CATEGORY_STYLES[topic.category] ?? DEFAULT_STYLE;
 
   const handleKeyDown = (event: React.KeyboardEvent) => {
     if (onClick && (event.key === 'Enter' || event.key === ' ')) {
@@ -43,55 +71,42 @@ const CodeCard: React.FC<CodeCardProps> = ({ topic, to, onClick, isFavorite = fa
 
   const handleStarClick = (event: React.MouseEvent) => {
     event.stopPropagation();
-    if (onToggleFavorite) {
-      onToggleFavorite(topic);
-    }
+    if (onToggleFavorite) onToggleFavorite(topic);
   };
 
-  const cardClassName = "bg-black/70 backdrop-blur-sm rounded-lg border border-green-500/50 hover:border-green-400 transition-all duration-500 cursor-pointer transform hover:-translate-y-1 hover:scale-105 overflow-hidden focus:outline-none focus:ring-4 focus:ring-green-500/20 font-mono";
+  const cardClassName = `group bg-black/70 backdrop-blur-sm rounded-lg border border-green-500/20 ${style.border} transition-all duration-300 cursor-pointer hover:-translate-y-1 overflow-hidden focus:outline-none focus:ring-2 focus:ring-green-500/30 font-mono`;
+
   const cardContent = (
-    <div className="p-6">
-      <div className="mb-6">
-        <div className="flex items-start justify-between mb-4">
-          <div className={`mr-4 flex-shrink-0 group-hover:scale-110 transition-transform duration-300 ${getIconStyle(topic.icon)}`}>
-            {topic.icon}
-          </div>
-          <span className={`inline-flex items-center px-2 py-1 rounded text-xs font-bold flex-shrink-0 ${getColorClasses(topic.color)}`}>
-            {topic.category}
-          </span>
+    <div className="p-5">
+      <div className="flex items-start justify-between mb-3">
+        <div className="text-2xl min-w-[2.5rem] min-h-[2.5rem] flex items-center justify-center bg-black/40 rounded-lg border border-white/5">
+          {topic.icon}
         </div>
-        <div className="min-w-0">
-          <h3 className="text-lg font-bold text-green-400 line-clamp-2 group-hover:text-green-300 transition-colors">
-            {topic.title}
-          </h3>
-        </div>
+        <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-bold ${style.badge}`}>
+          {topic.category}
+        </span>
       </div>
-      <p className="text-green-300 text-sm mb-6 line-clamp-2 leading-relaxed">
+
+      <h3 className={`text-base font-bold mb-2 transition-colors ${style.title}`}>
+        {topic.title}
+      </h3>
+
+      <p className="text-green-300/70 text-sm mb-4 line-clamp-2 leading-relaxed">
         {topic.description}
       </p>
-      <div className="mb-6">
-        <h4 className="text-xs font-bold text-green-400 mb-3 uppercase tracking-wider">
-          TOPICS COVERED:
-        </h4>
-        <div className="space-y-2">
-          {topic.topics.slice(0, 3).map((topicItem: string, index: number) => (
-            <div key={index} className="flex items-start text-sm text-green-300 group-hover:text-green-200 transition-colors">
-              <span className="text-green-400 mr-2 text-sm flex-shrink-0 mt-0.5" aria-hidden="true">$</span>
-              <span className="line-clamp-2 font-medium leading-relaxed">{topicItem}</span>
-            </div>
-          ))}
-          {topic.topics.length > 3 && (
-            <div className="text-xs text-green-400 font-semibold mt-2">
-              +{topic.topics.length - 3} MORE TOPICS
-            </div>
-          )}
-        </div>
-      </div>
-      <div className="flex items-center justify-center text-green-400 group-hover:text-green-300 transition-colors font-semibold">
-        <span className="text-sm font-mono">ACCESS GUIDE</span>
-        <svg className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-        </svg>
+
+      <div className="space-y-1.5">
+        {topic.topics.slice(0, 3).map((topicItem, index) => (
+          <div key={index} className="flex items-start text-xs text-green-400/60 group-hover:text-green-400/80 transition-colors">
+            <span className="mr-1.5 flex-shrink-0">›</span>
+            <span className="line-clamp-1">{topicItem}</span>
+          </div>
+        ))}
+        {topic.topics.length > 3 && (
+          <div className="text-xs text-green-500/50 mt-1">
+            +{topic.topics.length - 3} more
+          </div>
+        )}
       </div>
     </div>
   );
@@ -101,14 +116,11 @@ const CodeCard: React.FC<CodeCardProps> = ({ topic, to, onClick, isFavorite = fa
       {onToggleFavorite && (
         <button
           onClick={handleStarClick}
-          className="absolute -top-3 -right-3 z-20 p-2 rounded-full bg-black/80 shadow-lg border border-green-500/60 hover:border-yellow-400 transition-all duration-300 hover:scale-110 focus:outline-none focus:ring-2 focus:ring-green-500/50"
+          className="absolute top-2 right-2 z-20 p-1.5 rounded-full bg-black/80 border border-green-500/30 hover:border-yellow-400/60 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-green-500/30"
           aria-label={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
-          style={{ boxShadow: '0 2px 8px 0 rgba(0,0,0,0.25)' }}
         >
           <svg
-            className={`w-5 h-5 transition-all duration-300 ${
-              isFavorite ? 'text-yellow-400 fill-current' : 'text-green-400 hover:text-yellow-400'
-            }`}
+            className={`w-4 h-4 transition-colors duration-200 ${isFavorite ? 'text-yellow-400 fill-current' : 'text-green-500/50 hover:text-yellow-400'}`}
             fill={isFavorite ? 'currentColor' : 'none'}
             stroke="currentColor"
             viewBox="0 0 24 24"
@@ -118,22 +130,11 @@ const CodeCard: React.FC<CodeCardProps> = ({ topic, to, onClick, isFavorite = fa
         </button>
       )}
       {to ? (
-        <Link
-          to={to}
-          className={`block no-underline text-inherit ${cardClassName}`}
-          aria-label={`View ${topic.title} guide`}
-        >
+        <Link to={to} className={`block no-underline text-inherit ${cardClassName}`} aria-label={`View ${topic.title} guide`}>
           {cardContent}
         </Link>
       ) : (
-        <div
-          onClick={onClick}
-          onKeyDown={handleKeyDown}
-          tabIndex={0}
-          role="button"
-          aria-label={`View ${topic.title} guide`}
-          className={cardClassName}
-        >
+        <div onClick={onClick} onKeyDown={handleKeyDown} tabIndex={0} role="button" aria-label={`View ${topic.title} guide`} className={cardClassName}>
           {cardContent}
         </div>
       )}
@@ -141,4 +142,4 @@ const CodeCard: React.FC<CodeCardProps> = ({ topic, to, onClick, isFavorite = fa
   );
 };
 
-export default CodeCard; 
+export default CodeCard;

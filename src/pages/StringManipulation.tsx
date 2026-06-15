@@ -32,7 +32,6 @@ const StringManipulation: React.FC = () => {
         }
       } catch (err) {
         setError('Error loading content');
-        console.error('Error loading string content:', err);
       } finally {
         setLoading(false);
       }

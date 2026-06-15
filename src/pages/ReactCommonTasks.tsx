@@ -31,7 +31,6 @@ const ReactCommonTasks: React.FC = () => {
         setContent(sectionContent);
       } catch (err) {
         setError('Failed to load content');
-        console.error('Error loading content:', err);
       } finally {
         setLoading(false);
       }

@@ -23,6 +23,11 @@ const AsyncProgramming = lazy(() => import('./pages/AsyncProgramming'));
 const JavaPage = lazy(() => import('./pages/JavaPage'));
 const CSharpPage = lazy(() => import('./pages/CSharpPage'));
 const GoPage = lazy(() => import('./pages/GoPage'));
+const NextJSPage = lazy(() => import('./pages/NextJSPage'));
+const TailwindPage = lazy(() => import('./pages/TailwindPage'));
+const NodeJSPage = lazy(() => import('./pages/NodeJSPage'));
+const RestAPIPage = lazy(() => import('./pages/RestAPIPage'));
+const RegexPage = lazy(() => import('./pages/RegexPage'));
 
 function App() {
   return (
@@ -59,6 +64,11 @@ function App() {
           <Route path="/java/*" element={<JavaPage />} />
           <Route path="/csharp/*" element={<CSharpPage />} />
           <Route path="/go/*" element={<GoPage />} />
+          <Route path="/nextjs/*" element={<NextJSPage />} />
+          <Route path="/tailwind/*" element={<TailwindPage />} />
+          <Route path="/nodejs/*" element={<NodeJSPage />} />
+          <Route path="/rest-api/*" element={<RestAPIPage />} />
+          <Route path="/regex/*" element={<RegexPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </Suspense>

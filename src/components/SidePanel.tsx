@@ -33,7 +33,7 @@ const SidePanel: React.FC<SidePanelProps> = ({
       </div>
 
       {isOpen && (
-        <div 
+        <div
           className="lg:hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-40"
           onClick={onToggle}
         />
@@ -48,7 +48,12 @@ const SidePanel: React.FC<SidePanelProps> = ({
       `}>
         <div className="bg-black/90 backdrop-blur-sm border border-green-500/30 p-6 h-full lg:h-auto lg:sticky lg:top-8 overflow-y-auto">
           <div className="lg:hidden flex justify-between items-center mb-4">
-            <h3 className="text-lg font-semibold text-green-400 font-mono">NAVIGATION</h3>
+            <div className="flex items-center gap-2">
+              <h3 className="text-lg font-semibold text-green-400 font-mono">NAVIGATION</h3>
+              <span className="text-xs font-mono text-green-500/60 bg-green-500/10 border border-green-500/30 px-2 py-0.5 rounded">
+                {sections.length}
+              </span>
+            </div>
             <button
               onClick={onToggle}
               className="text-green-400 hover:text-green-300 transition-colors duration-300"
@@ -59,39 +64,39 @@ const SidePanel: React.FC<SidePanelProps> = ({
               </svg>
             </button>
           </div>
-          
-          <h3 className="hidden lg:block text-lg font-semibold text-green-400 mb-4 font-mono">NAVIGATION</h3>
-          
+
+          <div className="hidden lg:flex items-center gap-2 mb-4">
+            <h3 className="text-lg font-semibold text-green-400 font-mono">NAVIGATION</h3>
+            <span className="text-xs font-mono text-green-500/60 bg-green-500/10 border border-green-500/30 px-2 py-0.5 rounded">
+              {sections.length}
+            </span>
+          </div>
+
           <div className="mb-4">
-            <label htmlFor="search-topics" className="sr-only">
-              Search topics
-            </label>
+            <label htmlFor="search-topics" className="sr-only">Search topics</label>
             <input
               id="search-topics"
               type="text"
-              placeholder="grep -r 'pattern' /*"
+              placeholder="filter sections..."
               value={searchTerm}
               onChange={(e) => onSearchChange(e.target.value)}
-              className="w-full px-3 py-2 bg-black/50 border border-green-500/50 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500/20 focus:border-green-400 text-green-300 font-mono placeholder-green-500/50"
+              className="w-full px-3 py-2 bg-black/50 border border-green-500/50 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500/20 focus:border-green-400 text-green-300 font-mono placeholder-green-500/40 text-sm"
               aria-label="Search topics in table of contents"
             />
           </div>
-          
-          <nav className="space-y-2" aria-label="Table of contents">
+
+          <nav className="space-y-1.5" aria-label="Table of contents">
             {filteredSections.map((section) => (
               <button
                 key={section.id}
                 onClick={() => {
                   onSectionChange(section.id);
-                  // Close mobile menu after selection
-                  if (window.innerWidth < 1024) {
-                    onToggle?.();
-                  }
+                  if (window.innerWidth < 1024) onToggle?.();
                 }}
-                className={`w-full text-left px-3 py-2 rounded-lg transition-all duration-300 font-mono ${
+                className={`w-full text-left px-3 py-2 rounded-lg transition-all duration-200 font-mono text-sm ${
                   activeSection === section.id
-                    ? 'bg-green-500/20 text-green-300 border border-green-400 shadow-lg'
-                    : 'text-green-400 hover:bg-green-500/10 hover:text-green-300 border border-transparent hover:border-green-500/50'
+                    ? 'bg-green-500/20 text-green-300 border border-green-400/60'
+                    : 'text-green-400/80 hover:bg-green-500/10 hover:text-green-300 border border-transparent hover:border-green-500/30'
                 }`}
                 aria-current={activeSection === section.id ? 'page' : undefined}
               >
@@ -99,10 +104,10 @@ const SidePanel: React.FC<SidePanelProps> = ({
                 {section.title}
               </button>
             ))}
-            
+
             {filteredSections.length === 0 && (
-              <div className="text-green-500 text-sm py-2 font-mono" role="status">
-                No topics found matching "{searchTerm}"
+              <div className="text-green-500/60 text-sm py-2 font-mono" role="status">
+                No topics matching "{searchTerm}"
               </div>
             )}
           </nav>
@@ -112,4 +117,4 @@ const SidePanel: React.FC<SidePanelProps> = ({
   );
 };
 
-export default SidePanel; 
+export default SidePanel;
